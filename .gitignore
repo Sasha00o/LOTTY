@@ -1,2 +1,4 @@
 /.venv
-
+.ruff_cache
+.coverage
+__pycache__/
