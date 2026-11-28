@@ -2,7 +2,7 @@
 .ruff_cache
 .coverage
 __pycache__/
-.codex/
-AGENTS.md
+/.codex/
 /lotty-backend/.env
 /lotty-backend/.env.test
+AGENTS.md

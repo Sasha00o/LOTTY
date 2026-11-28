@@ -16,5 +16,20 @@ services:
       retries: 10
       start_period: 5s
 
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      LOTTY_DB_NAME: "${LOTTY_DB_NAME:?set LOTTY_DB_NAME}"
+      LOTTY_DB_USER: "${LOTTY_DB_USER:?set LOTTY_DB_USER}"
+      LOTTY_DB_PASSWORD: "${LOTTY_DB_PASSWORD:?set LOTTY_DB_PASSWORD}"
+      LOTTY_DB_HOST: postgres
+      LOTTY_DB_PORT: "5432"
+      LOTTY_DB_LOG_LEVEL: "${LOTTY_LOG_LEVEL:-INFO}"
+    ports:
+      - "127.0.0.1:8080:8080"
+
 volumes:
   postgres_data:

@@ -169,28 +169,28 @@ docker compose --env-file .env exec postgres psql -U lotty_local -d lotty -c "SE
 Локальный запуск для разработки. Оставь PostgreSQL из Compose, в отдельном CMD из `lotty-backend` выполни:
 
 ```bat
-uv run --env-file .env uvicorn lotty.bootstrap.api:app --reload
+uv run --env-file .env uvicorn lotty.bootstrap.api:app --reload --port 8080
 ```
 
 Проверь из второго окна CMD:
 
 ```bat
-curl.exe -i http://127.0.0.1:8000/health
-curl.exe -i http://127.0.0.1:8000/ready
+curl.exe -i http://127.0.0.1:8080/health
+curl.exe -i http://127.0.0.1:8080/ready
 ```
 
-Обе ручки дают 200 после миграции. Останови локальный Uvicorn через Ctrl+C перед запуском контейнера API, чтобы освободить порт 8000.
+Обе ручки дают 200 после миграции. Останови локальный Uvicorn через Ctrl+C перед запуском контейнера API, чтобы освободить порт 8080.
 
-Создай рабочий `lotty-backend/Dockerfile` в корне backend. На момент написания есть пустой `src/Dockerfile`. Для нового файла используй образ с Python 3.14, установку через uv из lockfile, копирование исходников, конфигурации Alembic и миграций, запуск Uvicorn на `0.0.0.0:8000`. Зависимости разработки контейнеру API не нужны. Установка пакета должна включать `src/lotty`, чтобы импорт `lotty.bootstrap.api:app` работал в образе.
+Dockerfile в корне `lotty-backend` использует Python 3.14, устанавливает рабочие зависимости через uv из lockfile, копирует исходники, конфигурацию Alembic и миграции. Uvicorn слушает `0.0.0.0:8080` внутри контейнера.
 
-В `compose.yaml` добавь сервис `api` с `build: .`, публикацией `127.0.0.1:8000:8000` и зависимостью от `postgres` с условием `service_healthy`. В `environment` явно передай `LOTTY_DB_NAME`, `LOTTY_DB_USER`, `LOTTY_DB_PASSWORD`, `LOTTY_LOG_LEVEL` из файла окружения, а `LOTTY_DB_HOST` задай как `postgres` и `LOTTY_DB_PORT` как строку `5432`. Эти два значения совпадают с адресом БД внутри сети Compose. Выполни миграции отдельной командой:
+В `compose.yaml` сервис `api` собирается через `build: .`, публикует `127.0.0.1:8080:8080` и ждёт `postgres` с условием `service_healthy`. Имя базы, логин и пароль берутся из окружения. Внутри сети Compose API подключается к базе по адресу `postgres:5432`. Выполни миграции отдельной командой:
 
 ```bat
 docker compose --env-file .env up -d --wait postgres
 docker compose --env-file .env build api
 docker compose --env-file .env run --rm api uv run --no-sync alembic upgrade head
 docker compose --env-file .env up -d api
-curl.exe -i http://127.0.0.1:8000/ready
+curl.exe -i http://127.0.0.1:8080/ready
 ```
 
 Для этого примера Dockerfile оставляет uv и установленное окружение в рабочем образе, а команда запуска задана через CMD или Compose `command`, чтобы `compose run` мог подставить Alembic. После реализации CLI запускай создание первого Admin из контекста, где уже доступны переменные PostgreSQL. Вариант с Python на Windows:

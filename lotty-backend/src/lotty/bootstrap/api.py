@@ -1,8 +1,10 @@
 from asyncio import timeout
 from contextlib import asynccontextmanager
+from logging import getLogger
 from typing import Annotated
+from uuid import uuid4
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
@@ -15,6 +17,9 @@ from lotty.shared.infrastructure.postgres import (
     create_url,
 )
 from lotty.shared.presentation.http.dependencies import get_session
+from lotty.shared.presentation.http.errors import error_response
+
+logger = getLogger(__name__)
 
 
 @asynccontextmanager
@@ -55,6 +60,17 @@ async def ready(
         async with timeout(3):
             await session.execute(text("SELECT 1"))
     except (DBAPIError, PoolTimeoutError, TimeoutError) as exc:
-        raise HTTPException(status_code=503, detail="Database unavailable") from exc
+        request_id = str(uuid4())
+        logger.warning(
+            "GET /ready returned 503 (request_id=%s, error=%s)",
+            request_id,
+            type(exc).__name__,
+        )
+        return error_response(
+            status_code=503,
+            code="service_unavailable",
+            message="Database unavailable",
+            request_id=request_id,
+        )
 
     return {"status": "ready"}
