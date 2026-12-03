@@ -3,14 +3,15 @@
 
 # Show available commands
 help:
-	@echo "Available commands:"
-	@echo "  make lint          - Run Ruff linter"
-	@echo "  make format        - Format Python code"
-	@echo "  make format-check  - Check code formatting"
-	@echo "  make test          - Run tests"
-	@echo "  make coverage      - Run tests with coverage"
-	@echo "  make check         - Run all quality checks"
-	@echo "  make format-fix    - Fix Ruff lint issues and format Python code"
+	@$(info Available commands:)
+	@$(info   make lint          - Run Ruff linter)
+	@$(info   make format        - Format Python code)
+	@$(info   make format-check  - Check code formatting)
+	@$(info   make test          - Run tests)
+	@$(info   make coverage      - Run tests with coverage)
+	@$(info   make check         - Run all quality checks)
+	@$(info   make format-fix    - Fix Ruff lint issues and format Python code)
+	@$(info   make uvicorn-start - Start uvicorn local app)
 
 # Code quality
 lint:
@@ -36,3 +37,6 @@ check: lint format-check test
 format-fix:
 	uv run ruff check --fix .
 	uv run ruff format .
+
+uvicorn-start:
+	uv run --env-file .env uvicorn lotty.bootstrap.api:app --reload --port 8080
