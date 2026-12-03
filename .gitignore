@@ -6,3 +6,4 @@ __pycache__/
 /lotty-backend/.env
 /lotty-backend/.env.test
 AGENTS.md
+.agents/

@@ -18,9 +18,13 @@ from lotty.shared.infrastructure.postgres import (
 )
 from lotty.shared.presentation.http.dependencies import get_session
 from lotty.shared.presentation.http.errors import (
+    AuthentificationError,
+    authentication_error_handler,
     error_response,
-    not_found_handler,
-    validation_handler,
+    internal_server_error_handler,
+    not_allowed_method_error_handler,
+    not_found_error_handler,
+    validation_error_handler,
 )
 from lotty.shared.presentation.http.middleware import request_id_middleware
 
@@ -51,8 +55,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 app.middleware("http")(request_id_middleware)
-app.add_exception_handler(404, not_found_handler)
-app.add_exception_handler(RequestValidationError, validation_handler)
+app.add_exception_handler(AuthentificationError, authentication_error_handler)
+app.add_exception_handler(404, not_found_error_handler)
+app.add_exception_handler(RequestValidationError, validation_error_handler)
+app.add_exception_handler(405, not_allowed_method_error_handler)
+app.add_exception_handler(
+    500,
+    internal_server_error_handler,
+)
+
 api_v1 = APIRouter(prefix="/api/v1")
 
 app.include_router(api_v1)
